@@ -3,3 +3,4 @@ lib/
 *.tgz
 .env
 site-preview/
+site-mockups/
