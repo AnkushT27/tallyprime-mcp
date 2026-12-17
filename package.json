@@ -1,0 +1,58 @@
+{
+  "name": "tallyprime-mcp",
+  "version": "0.1.0",
+  "description": "Open-source MCP server for TallyPrime: let ChatGPT, Claude, Cursor and other AI agents read ledgers, vouchers, stock and outstandings — and safely post vouchers — via Tally's XML gateway.",
+  "type": "module",
+  "bin": {
+    "tallyprime-mcp": "lib/index.js"
+  },
+  "main": "lib/index.js",
+  "files": [
+    "lib",
+    "README.md",
+    "LICENSE",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "prebuild": "node scripts/sync-version.mjs",
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('lib/index.js',0o755)\"",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "start": "node lib/index.js",
+    "start:http": "node lib/index.js --http",
+    "test": "node --import tsx --test tests/unit/*.test.ts",
+    "test:e2e": "npm run build && node --import tsx --test --test-concurrency=1 tests/e2e/*.test.ts",
+    "record-fixtures": "node --import tsx scripts/record-fixtures.ts",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "tally",
+    "tallyprime",
+    "tally-erp",
+    "accounting",
+    "india",
+    "gst",
+    "chatgpt",
+    "claude",
+    "ai-agents"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AnkushT27/tallyprime-mcp.git"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "fast-xml-parser": "^5.12.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
