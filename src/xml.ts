@@ -81,6 +81,12 @@ const ARRAY_TAGS = new Set([
   "ALLINVENTORYENTRIES.LIST",
   "INVENTORYENTRIES.LIST",
   "LINEERROR",
+  "BILLALLOCATIONS.LIST",
+  "BATCHALLOCATIONS.LIST",
+  "ACCOUNTINGALLOCATIONS.LIST",
+  "UNIT",
+  "GODOWN",
+  "VOUCHERTYPE",
 ]);
 
 const parser = new XMLParser({
@@ -184,4 +190,107 @@ export function tallyDateToIso(t: string): string {
 export function formatAmount(n: number): string {
   const r = round2(n);
   return r.toFixed(2).replace(/\.00$/, "");
+}
+
+const MONTH_INDEX: Record<string, number> = Object.fromEntries(MONTHS.map((m, i) => [m.toLowerCase(), i + 1]));
+
+/**
+ * Parse the short dates Tally prints in reports ("1-Oct-26", "01-Oct-2026", "20261001").
+ * Returns ISO YYYY-MM-DD or null.
+ */
+export function parseTallyReportDate(raw: string): string | null {
+  const s = (raw ?? "").trim();
+  if (!s) return null;
+  if (/^\d{8}$/.test(s)) return tallyDateToIso(s);
+  const m = /^(\d{1,2})-([A-Za-z]{3})-(\d{2}|\d{4})$/.exec(s);
+  if (!m) return null;
+  const mo = MONTH_INDEX[m[2].toLowerCase()];
+  if (!mo) return null;
+  const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+  const iso = y + "-" + String(mo).padStart(2, "0") + "-" + String(Number(m[1])).padStart(2, "0");
+  return isValidIsoDate(iso) ? iso : null;
+}
+
+/** Days between two ISO dates (b - a). */
+export function daysBetween(aIso: string, bIso: string): number {
+  const a = Date.UTC(+aIso.slice(0, 4), +aIso.slice(5, 7) - 1, +aIso.slice(8, 10));
+  const b = Date.UTC(+bIso.slice(0, 4), +bIso.slice(5, 7) - 1, +bIso.slice(8, 10));
+  return Math.round((b - a) / 86400000);
+}
+
+/** Add days to an ISO date. */
+export function addDays(iso: string, days: number): string {
+  const d = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) + days * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Tally's internal day number ("JD" attribute on dates such as BILLCREDITPERIOD):
+ * days since 31-Dec-1899 (verified live: JD 46325 = 31-Oct-2026).
+ */
+export function isoToTallyJd(iso: string): number {
+  if (!isValidIsoDate(iso)) throw new Error("Invalid date '" + iso + "'.");
+  return daysBetween("1899-12-31", iso);
+}
+
+/** "2026-10-31" -> "31-Oct-2026" */
+export function isoToDisplayDate(iso: string): string {
+  return isoToTdlDate(iso);
+}
+
+/** Today's date (YYYY-MM-DD) in a given IANA time zone (default Asia/Kolkata, Tally's home market). */
+export function todayIso(timeZone = process.env.TZ || "Asia/Kolkata"): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+export interface OrderedNode {
+  tag: string;
+  text: string;
+  children: OrderedNode[];
+}
+
+const orderedParser = new XMLParser({
+  preserveOrder: true,
+  ignoreAttributes: true,
+  parseTagValue: false,
+  trimValues: true,
+  processEntities: true,
+  htmlEntities: true,
+});
+
+function normalizeOrdered(items: any[]): OrderedNode[] {
+  const out: OrderedNode[] = [];
+  for (const it of items ?? []) {
+    for (const [k, v] of Object.entries(it)) {
+      if (k === ":@" || k === "#text") continue;
+      const kids = Array.isArray(v) ? v : [];
+      const textNode = kids.find((x: any) => x && Object.prototype.hasOwnProperty.call(x, "#text"));
+      out.push({ tag: k, text: textNode ? String(textNode["#text"]).trim() : "", children: normalizeOrdered(kids) });
+    }
+  }
+  return out;
+}
+
+/** Parse XML preserving sibling order (Tally report exports are flat, order-significant sequences). */
+export function parseOrderedXml(xml: string): OrderedNode[] {
+  return normalizeOrdered(orderedParser.parse(sanitizeTallyXml(xml)));
+}
+
+/** Depth-first search for the first descendant (or self) with the given tag; returns its text. */
+export function findText(node: OrderedNode, tag: string): string {
+  if (node.tag === tag) return node.text;
+  for (const c of node.children) {
+    const t = findText(c, tag);
+    if (t) return t;
+  }
+  return "";
+}
+
+export function hasTag(node: OrderedNode, tag: string): boolean {
+  if (node.tag === tag) return true;
+  return node.children.some((c) => hasTag(c, tag));
 }

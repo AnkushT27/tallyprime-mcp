@@ -1,7 +1,7 @@
 {
   "name": "tallyprime-mcp",
-  "version": "0.1.0",
-  "description": "Open-source MCP server for TallyPrime: let ChatGPT, Claude, Cursor and other AI agents read ledgers, vouchers, stock and outstandings — and safely post vouchers — via Tally's XML gateway.",
+  "version": "0.2.0",
+  "description": "Open-source MCP server for TallyPrime: let ChatGPT, Claude, Cursor and other AI agents read ledgers, vouchers, stock, financial statements, bill-wise ageing and GST summaries - and safely post item invoices and vouchers - via Tally's XML gateway. Ships discoverable workflows as MCP prompts, resources and SEP-2640 skills.",
   "type": "module",
   "bin": {
     "tallyprime-mcp": "lib/index.js"
@@ -9,6 +9,7 @@
   "main": "lib/index.js",
   "files": [
     "lib",
+    "skills",
     "README.md",
     "LICENSE",
     ".env.example"
@@ -25,7 +26,9 @@
     "test": "node --import tsx --test tests/unit/*.test.ts",
     "test:e2e": "npm run build && node --import tsx --test --test-concurrency=1 tests/e2e/*.test.ts",
     "record-fixtures": "node --import tsx scripts/record-fixtures.ts",
-    "prepublishOnly": "npm run build && npm test"
+    "prepublishOnly": "npm run build && npm test",
+    "gen-skills": "node --import tsx scripts/gen-skills.ts",
+    "record-fixtures:v2": "node --import tsx scripts/record-fixtures-v2.ts"
   },
   "keywords": [
     "mcp",
@@ -38,7 +41,10 @@
     "gst",
     "chatgpt",
     "claude",
-    "ai-agents"
+    "ai-agents",
+    "skills",
+    "agent-skills",
+    "gstr"
   ],
   "license": "MIT",
   "repository": {

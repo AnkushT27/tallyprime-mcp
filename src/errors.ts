@@ -4,6 +4,7 @@ export type TallyErrorCode =
   | "TALLY_HTTP_ERROR"
   | "TALLY_BAD_RESPONSE"
   | "COMPANY_NOT_LOADED"
+  | "COMPANY_AMBIGUOUS"
   | "IMPORT_FAILED"
   | "VALIDATION"
   | "NOT_FOUND"

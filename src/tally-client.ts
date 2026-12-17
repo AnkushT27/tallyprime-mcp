@@ -3,6 +3,7 @@ import {
   asArray,
   decodeTallyBody,
   escapeXml,
+  isoToTallyDate,
   isoToTdlDate,
   parseAmount,
   parseQuantity,
@@ -37,7 +38,7 @@ export interface ImportResult {
   lineErrors: string[];
 }
 
-export interface Company { name: string; starting_from: string | null; books_from: string | null; guid: string | null }
+export interface Company { name: string; starting_from: string | null; books_from: string | null; guid: string | null; last_voucher_date?: string | null }
 export interface Group { name: string; parent: string | null }
 export interface Ledger {
   name: string;
@@ -46,7 +47,20 @@ export interface Ledger {
   closing_balance: number; // Tally signed: negative = Dr
   [extra: string]: unknown;
 }
-export interface LedgerEntry { ledger: string; amount: number /* Tally signed: negative = Dr */ }
+export interface BillAllocation { name: string; bill_type: string; amount: number /* Tally signed */ }
+export interface LedgerEntry { ledger: string; amount: number /* Tally signed: negative = Dr */; bill_allocations?: BillAllocation[] }
+export interface InventoryLine {
+  item: string;
+  quantity: number;
+  unit: string | null;
+  rate: string;
+  amount: number; // Tally signed
+  ledger: string | null;
+  godown: string | null;
+}
+export interface Unit { name: string }
+export interface Godown { name: string }
+export interface VoucherTypeInfo { name: string; parent: string | null }
 export interface Voucher {
   date: string; // YYYY-MM-DD
   voucher_type: string;
@@ -55,7 +69,9 @@ export interface Voucher {
   narration: string;
   master_id: number | null;
   guid: string | null;
+  is_cancelled: boolean;
   entries: LedgerEntry[];
+  inventory: InventoryLine[];
 }
 export interface StockItem {
   name: string;
@@ -68,7 +84,19 @@ export interface StockItem {
 }
 
 /** Collection IDs we send are constants; never user input. */
-type CollectionId = "AgnCompanies" | "AgnGroups" | "AgnLedgers" | "AgnVouchers" | "AgnStockItems";
+type CollectionId =
+  | "AgnCompanies"
+  | "AgnGroups"
+  | "AgnLedgers"
+  | "AgnVouchers"
+  | "AgnVoucher1"
+  | "AgnStockItems"
+  | "AgnUnits"
+  | "AgnGodowns"
+  | "AgnVoucherTypes";
+
+/** Built-in Tally reports exported via TYPE=Data (verified on TallyPrime 7.2). */
+export type ReportId = "Trial Balance" | "Profit and Loss" | "Balance Sheet" | "Bills Receivable" | "Bills Payable";
 
 export const TALLY_SETUP_HINT =
   "Make sure TallyPrime is running with a company open and that its XML/HTTP server is enabled: " +
@@ -148,6 +176,7 @@ export function parseCompanies(doc: any): Company[] {
     starting_from: text(c.STARTINGFROM) ? tallyDateToIso(text(c.STARTINGFROM)) : null,
     books_from: text(c.BOOKSFROM) ? tallyDateToIso(text(c.BOOKSFROM)) : null,
     guid: text(c.GUID) || null,
+    last_voucher_date: text(c.LASTVOUCHERDATE) ? tallyDateToIso(text(c.LASTVOUCHERDATE)) : null,
   }));
 }
 
@@ -173,6 +202,10 @@ export function parseLedgers(doc: any): Ledger[] {
       gstin: text(l.PARTYGSTIN),
       pan: text(l.INCOMETAXNUMBER),
       state: text(l.LEDSTATENAME) || text(l.STATENAME),
+      tax_type: text(l.TAXTYPE),
+      gst_duty_head: text(l.GSTDUTYHEAD),
+      gst_registration_type: text(l.GSTREGISTRATIONTYPE),
+      affects_stock: text(l.AFFECTSSTOCK),
     };
     for (const [k, v] of Object.entries(extras)) if (v) out[k] = k === "master_id" ? Number(v) : v;
     const addr = asArray<any>(l["ADDRESS.LIST"]?.ADDRESS).map(text).filter(Boolean);
@@ -183,10 +216,35 @@ export function parseLedgers(doc: any): Ledger[] {
 
 export function parseVouchers(doc: any): Voucher[] {
   return collectionNodes(doc, "VOUCHER").map((v) => {
-    const entryNodes = [...asArray<any>(v["ALLLEDGERENTRIES.LIST"]), ...asArray<any>(v["LEDGERENTRIES.LIST"])];
+    // Invoice-mode vouchers can export BOTH lists; ALLLEDGERENTRIES is the complete posting set.
+    const all = asArray<any>(v["ALLLEDGERENTRIES.LIST"]);
+    const entryNodes = all.length ? all : asArray<any>(v["LEDGERENTRIES.LIST"]);
     const entries: LedgerEntry[] = entryNodes
-      .map((e) => ({ ledger: text(e.LEDGERNAME), amount: parseAmount(text(e.AMOUNT)) }))
+      .map((e) => {
+        const out: LedgerEntry = { ledger: text(e.LEDGERNAME), amount: parseAmount(text(e.AMOUNT)) };
+        const bills = asArray<any>(e["BILLALLOCATIONS.LIST"])
+          .map((b) => ({ name: text(b.NAME), bill_type: text(b.BILLTYPE), amount: parseAmount(text(b.AMOUNT)) }))
+          .filter((b) => b.name || b.bill_type);
+        if (bills.length) out.bill_allocations = bills;
+        return out;
+      })
       .filter((e) => e.ledger);
+    const inventory: InventoryLine[] = asArray<any>(v["ALLINVENTORYENTRIES.LIST"])
+      .map((x) => {
+        const q = parseQuantity(text(x.ACTUALQTY) || text(x.BILLEDQTY));
+        const acc = asArray<any>(x["ACCOUNTINGALLOCATIONS.LIST"])[0];
+        const batch = asArray<any>(x["BATCHALLOCATIONS.LIST"])[0];
+        return {
+          item: text(x.STOCKITEMNAME),
+          quantity: q.quantity,
+          unit: q.unit,
+          rate: text(x.RATE),
+          amount: parseAmount(text(x.AMOUNT)),
+          ledger: acc ? text(acc.LEDGERNAME) || null : null,
+          godown: batch ? text(batch.GODOWNNAME) || null : null,
+        };
+      })
+      .filter((x) => x.item);
     const mid = parseInt(text(v.MASTERID), 10);
     return {
       date: tallyDateToIso(text(v.DATE)),
@@ -196,7 +254,9 @@ export function parseVouchers(doc: any): Voucher[] {
       narration: text(v.NARRATION),
       master_id: Number.isFinite(mid) ? mid : null,
       guid: text(v.GUID) || null,
+      is_cancelled: text(v.ISCANCELLED) === "Yes",
       entries,
+      inventory,
     };
   });
 }
@@ -228,9 +288,34 @@ export function buildImportEnvelope(reportName: "All Masters" | "Vouchers", comp
   );
 }
 
+export const VOUCHER_FETCH = [
+  "Date",
+  "VoucherTypeName",
+  "VoucherNumber",
+  "PartyLedgerName",
+  "Narration",
+  "MasterID",
+  "GUID",
+  "IsCancelled",
+  "AllLedgerEntries",
+  "AllInventoryEntries",
+];
+
+export function buildReportEnvelope(id: ReportId, opts: { company?: string; fromIso?: string; toIso?: string; explode?: boolean }): string {
+  const sv: string[] = ["<SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>"];
+  if (opts.company) sv.push("<SVCURRENTCOMPANY>" + escapeXml(opts.company) + "</SVCURRENTCOMPANY>");
+  if (opts.fromIso) sv.push("<SVFROMDATE>" + isoToTallyDate(opts.fromIso) + "</SVFROMDATE>");
+  if (opts.toIso) sv.push("<SVTODATE>" + isoToTallyDate(opts.toIso) + "</SVTODATE>");
+  if (opts.explode) sv.push("<EXPLODEFLAG>Yes</EXPLODEFLAG>");
+  return (
+    "<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Data</TYPE><ID>" + escapeXml(id) +
+    "</ID></HEADER><BODY><DESC><STATICVARIABLES>" + sv.join("") + "</STATICVARIABLES></DESC></BODY></ENVELOPE>"
+  );
+}
+
 export interface CollectionRequest {
   id: CollectionId;
-  type: "Company" | "Group" | "Ledger" | "Voucher" | "StockItem";
+  type: "Company" | "Group" | "Ledger" | "Voucher" | "StockItem" | "Unit" | "Godown" | "VoucherType";
   fetch: string[];
   company?: string;
   /** Pre-validated TDL formulas (never raw user input). */
@@ -332,7 +417,7 @@ export class TallyClient {
     const doc = await this.exportCollection({
       id: "AgnCompanies",
       type: "Company",
-      fetch: ["Name", "StartingFrom", "BooksFrom", "GUID"],
+      fetch: ["Name", "StartingFrom", "BooksFrom", "GUID", "LastVoucherDate"],
     });
     return parseCompanies(doc);
   }
@@ -371,13 +456,13 @@ export class TallyClient {
   async listLedgers(company?: string, detailed = false): Promise<Ledger[]> {
     const fetch = ["Name", "Parent", "OpeningBalance", "ClosingBalance"];
     if (detailed) {
-      fetch.push("GUID", "MasterID", "IsBillWiseOn", "Email", "LedgerMobile", "LedgerPhone", "PartyGSTIN", "IncomeTaxNumber", "LedStateName", "Address");
+      fetch.push("GUID", "MasterID", "IsBillWiseOn", "Email", "LedgerMobile", "LedgerPhone", "PartyGSTIN", "IncomeTaxNumber", "LedStateName", "Address", "TaxType", "GSTDutyHead", "GSTRegistrationType", "AffectsStock");
     }
     const doc = await this.exportCollection({ id: "AgnLedgers", type: "Ledger", fetch, company });
     return parseLedgers(doc);
   }
 
-  async listVouchers(opts: { company?: string; fromIso?: string; toIso?: string }): Promise<Voucher[]> {
+  async listVouchers(opts: { company?: string; fromIso?: string; toIso?: string; includeCancelled?: boolean }): Promise<Voucher[]> {
     // Tally ignores SVFROMDATE/SVTODATE for plain Voucher collections, so we add a TDL
     // filter built only from validated dates, and filter again client-side.
     const filters: string[] = [];
@@ -386,13 +471,66 @@ export class TallyClient {
     const doc = await this.exportCollection({
       id: "AgnVouchers",
       type: "Voucher",
-      fetch: ["Date", "VoucherTypeName", "VoucherNumber", "PartyLedgerName", "Narration", "MasterID", "GUID", "AllLedgerEntries"],
+      fetch: VOUCHER_FETCH,
       company: opts.company,
       filters,
     });
     return parseVouchers(doc).filter(
-      (v) => (!opts.fromIso || v.date >= opts.fromIso) && (!opts.toIso || v.date <= opts.toIso),
+      (v) =>
+        (!opts.fromIso || v.date >= opts.fromIso) &&
+        (!opts.toIso || v.date <= opts.toIso) &&
+        (opts.includeCancelled || !v.is_cancelled),
     );
+  }
+
+  /** Fetch one voucher by MasterID or GUID (cancelled vouchers included). Returns null if not found. */
+  async getVoucher(opts: { company?: string; masterId?: number; guid?: string }): Promise<Voucher | null> {
+    let filter: string;
+    if (opts.masterId !== undefined) {
+      if (!Number.isInteger(opts.masterId) || opts.masterId <= 0) throw new TallyError("VALIDATION", "master_id must be a positive integer.");
+      filter = "$MasterID = " + opts.masterId;
+    } else if (opts.guid) {
+      if (!/^[A-Za-z0-9-]{8,80}$/.test(opts.guid)) throw new TallyError("VALIDATION", "guid has an invalid format.");
+      filter = "$GUID = \"" + opts.guid + "\"";
+    } else {
+      throw new TallyError("VALIDATION", "Pass master_id or guid.");
+    }
+    const doc = await this.exportCollection({ id: "AgnVoucher1", type: "Voucher", fetch: VOUCHER_FETCH, company: opts.company, filters: [filter] });
+    const list = parseVouchers(doc).filter((v) => (opts.masterId !== undefined ? v.master_id === opts.masterId : v.guid === opts.guid));
+    return list[0] ?? null;
+  }
+
+  async listUnits(company?: string): Promise<Unit[]> {
+    const doc = await this.exportCollection({ id: "AgnUnits", type: "Unit", fetch: ["Name"], company });
+    return collectionNodes(doc, "UNIT").map((u) => ({ name: nameOf(u) })).filter((u) => u.name);
+  }
+
+  async listGodowns(company?: string): Promise<Godown[]> {
+    const doc = await this.exportCollection({ id: "AgnGodowns", type: "Godown", fetch: ["Name"], company });
+    return collectionNodes(doc, "GODOWN").map((g) => ({ name: nameOf(g) })).filter((g) => g.name);
+  }
+
+  async listVoucherTypes(company?: string): Promise<VoucherTypeInfo[]> {
+    const doc = await this.exportCollection({ id: "AgnVoucherTypes", type: "VoucherType", fetch: ["Name", "Parent"], company });
+    return collectionNodes(doc, "VOUCHERTYPE").map((t) => ({ name: nameOf(t), parent: text(t.PARENT) || null })).filter((t) => t.name);
+  }
+
+  /**
+   * Export one of Tally's built-in reports (TYPE=Data) and return the raw XML.
+   * Report exports are flat, order-significant tag sequences (see reports.ts).
+   */
+  async exportReport(id: ReportId, opts: { company?: string; fromIso?: string; toIso?: string; explode?: boolean } = {}): Promise<string> {
+    const raw = await this.post(buildReportEnvelope(id, opts));
+    let doc: any;
+    try {
+      doc = parseTallyXml(raw);
+    } catch (e: any) {
+      throw new TallyError("TALLY_BAD_RESPONSE", "Could not parse Tally report as XML: " + e?.message);
+    }
+    if (typeof doc?.RESPONSE === "string") throw new TallyError("TALLY_BAD_RESPONSE", "Tally rejected the report request: " + doc.RESPONSE);
+    const le = asArray<unknown>(doc?.ENVELOPE?.LINEERROR).map(text).filter(Boolean);
+    if (le.length) throw new TallyError("TALLY_BAD_RESPONSE", "Tally returned an error: " + le.join("; "));
+    return raw;
   }
 
   async listStockItems(company?: string): Promise<StockItem[]> {

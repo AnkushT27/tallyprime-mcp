@@ -1,0 +1,18 @@
+import { writeFileSync } from "node:fs";
+import { buildCollectionEnvelope, buildReportEnvelope, VOUCHER_FETCH } from "../src/tally-client.js";
+const URL_ = process.env.TALLY_URL ?? "http://localhost:9000";
+const CO = "Agnetify Test Co";
+const post = async (xml: string) => (await fetch(URL_, { method: "POST", body: xml, headers: { "content-type": "text/xml" } })).text();
+const out = (n: string, s: string) => { writeFileSync(new URL("../tests/fixtures/" + n, import.meta.url), s); console.log(n, s.length); };
+out("trial-balance.xml", await post(buildReportEnvelope("Trial Balance", { company: CO })));
+out("trial-balance-exploded.xml", await post(buildReportEnvelope("Trial Balance", { company: CO, explode: true })));
+out("profit-and-loss.xml", await post(buildReportEnvelope("Profit and Loss", { company: CO })));
+out("profit-and-loss-exploded.xml", await post(buildReportEnvelope("Profit and Loss", { company: CO, explode: true })));
+out("balance-sheet.xml", await post(buildReportEnvelope("Balance Sheet", { company: CO })));
+out("bills-payable-empty.xml", await post(buildReportEnvelope("Bills Payable", { company: CO })));
+out("units.xml", await post(buildCollectionEnvelope({ id: "AgnUnits", type: "Unit", fetch: ["Name"], company: CO })));
+out("godowns.xml", await post(buildCollectionEnvelope({ id: "AgnGodowns", type: "Godown", fetch: ["Name"], company: CO })));
+out("voucher-types.xml", await post(buildCollectionEnvelope({ id: "AgnVoucherTypes", type: "VoucherType", fetch: ["Name", "Parent"], company: CO })));
+out("voucher-invoice-cancelled.xml", await post(buildCollectionEnvelope({ id: "AgnVoucher1", type: "Voucher", fetch: VOUCHER_FETCH, company: CO, filters: ["$MasterID = 16"] })));
+out("ledgers-detailed.xml", await post(buildCollectionEnvelope({ id: "AgnLedgers", type: "Ledger", company: CO, fetch: ["Name", "Parent", "OpeningBalance", "ClosingBalance", "GUID", "MasterID", "IsBillWiseOn", "Email", "LedgerMobile", "LedgerPhone", "PartyGSTIN", "IncomeTaxNumber", "LedStateName", "Address", "TaxType", "GSTDutyHead", "GSTRegistrationType", "AffectsStock"] })));
+out("vouchers-v2.xml", await post(buildCollectionEnvelope({ id: "AgnVouchers", type: "Voucher", fetch: VOUCHER_FETCH, company: CO })));

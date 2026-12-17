@@ -27,13 +27,19 @@ const voucher = {
   idempotency_key: "INV-UNIT-1",
 };
 
-test("exposes all 9 tools with correct read-only annotations", async () => {
+test("exposes all 15 tools with correct read-only annotations", async () => {
   const { client } = await connect(false);
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name).sort();
   assert.deepEqual(names, [
+    "tally_alter_voucher",
+    "tally_cancel_voucher",
     "tally_create_ledger",
     "tally_create_voucher",
+    "tally_discover_setup",
+    "tally_get_bill_ageing",
+    "tally_get_financial_report",
+    "tally_get_gst_summary",
     "tally_get_ledger",
     "tally_get_outstanding",
     "tally_health",
@@ -42,7 +48,7 @@ test("exposes all 9 tools with correct read-only annotations", async () => {
     "tally_list_stock_items",
     "tally_list_vouchers",
   ]);
-  for (const t of tools) assert.equal(t.annotations?.readOnlyHint, !t.name.startsWith("tally_create_"), t.name);
+  for (const t of tools) assert.equal(t.annotations?.readOnlyHint, !/^tally_(create|alter|cancel)_/.test(t.name), t.name);
 });
 
 test("read tools return parsed data from recorded fixtures", async () => {
