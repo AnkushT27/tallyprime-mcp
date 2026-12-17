@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tallyprime-mcp: let AI agents work with your TallyPrime books</title>
+<meta name="description" content="Free, open source MCP server that connects ChatGPT, Claude, Cursor and Codex to TallyPrime through its built in XML gateway on port 9000. 15 tools, 6 Skills over MCP, read only by default.">
+<meta name="theme-color" content="#F3EDDF">
+<meta property="og:type" content="website">
+<meta property="og:title" content="tallyprime-mcp: let AI agents work with your TallyPrime books">
+<meta property="og:description" content="Open source MCP server for TallyPrime. Read only by default, dry runs on every write, and six accounting skills agents can discover on their own.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/newsreader.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/geist.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip caption-3" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <nav class="nav" aria-label="Primary">
+    <a class="brand" href="#top" aria-label="tallyprime-mcp, back to top">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="3" fill="#1F4A38"/><path d="M7 6v16M18 6v16" stroke="#C9A24A" stroke-width="1"/><path d="M9.5 10h6.5M9.5 14h6.5M9.5 18h4" stroke="#F3EDDF" stroke-width="1.4" stroke-linecap="round"/><path d="M20.5 10v8" stroke="#B8412F" stroke-width="1"/></svg>
+      <span class="brand-name">tallyprime<span class="brand-dash">-</span>mcp</span>
+      <span class="brand-ver caption-4">v0.2.0</span>
+    </a>
+    <ul class="nav-links title-4">
+      <li><a href="#playground" data-nav="playground">Playground</a></li>
+      <li><a href="#skills" data-nav="skills">Skills</a></li>
+      <li><a href="#setup" data-nav="setup">Setup</a></li>
+      <li><a href="#benchmark" data-nav="benchmark">Benchmark</a></li>
+      <li><a href="#faq" data-nav="faq">FAQ</a></li>
+    </ul>
+    <a class="btn btn-sm btn-ink nav-cta" href="#setup">Set it up</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+  </nav>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" hidden>
+  <ul class="mobile-links">
+    <li style="--i:0"><a href="#playground">Playground</a></li>
+    <li style="--i:1"><a href="#skills">Skills</a></li>
+    <li style="--i:2"><a href="#setup">Setup</a></li>
+    <li style="--i:3"><a href="#benchmark">Benchmark</a></li>
+    <li style="--i:4"><a href="#faq">FAQ</a></li>
+    <li style="--i:5"><a href="#setup" class="mobile-cta">Set it up</a></li>
+  </ul>
+</div>
+
+<main id="main">
+<!-- ======================= HERO ======================= -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="sheet hero-sheet">
+    <div class="margin-col" aria-hidden="true">
+      <span class="folio">Folio 01</span>
+      <span class="deva" lang="hi">बही खाता</span>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow caption-3"><span class="dot" aria-hidden="true"></span>Open source · MIT licence · Runs beside your TallyPrime</p>
+        <h1 class="heading-1 hero-title" id="hero-title">Let AI agents<br>work your<br>TallyPrime books.</h1>
+        <p class="hero-sub body-3">tallyprime-mcp connects ChatGPT, Claude, Cursor and Codex to the TallyPrime you already run, through its built in XML gateway on port 9000. Ask who is overdue, raise a GST invoice, or pull the month’s P&amp;L. It is read only until you switch writes on.</p>
+        <div class="hero-actions">
+          <a class="btn btn-md btn-primary" href="#setup">Set up tallyprime-mcp</a>
+          <div class="cmd" role="group" aria-label="Install command">
+            <code class="cmd-text"><span class="cmd-prompt" aria-hidden="true">C:\&gt;</span> npx -y tallyprime-mcp</code>
+            <button class="copy copy-inline caption-3" type="button" data-copy="npx -y tallyprime-mcp" aria-label="Copy install command">Copy</button>
+          </div>
+        </div>
+        <dl class="proof">
+          <div><dt class="proof-num">15</dt><dd class="caption-2">MCP tools, verified live</dd></div>
+          <div><dt class="proof-num">6</dt><dd class="caption-2">Skills over MCP<span class="proof-sub">SEP-2640</span></dd></div>
+          <div><dt class="proof-num">73<span class="proof-den">/73</span></dt><dd class="caption-2">unit tests passing</dd></div>
+          <div><dt class="proof-num">24<span class="proof-den">/24</span></dt><dd class="caption-2">live E2E tests passing</dd></div>
+        </dl>
+      </div>
+
+      <figure class="voucher" aria-label="A sales voucher as an agent would preview it with a dry run">
+        <figcaption class="voucher-head">
+          <span class="voucher-type title-4">Sales <span class="voucher-mode caption-4">Item Invoice</span></span>
+          <span class="voucher-meta caption-4">No. <b>INV-1042</b></span>
+          <span class="voucher-meta caption-4">1-Dec-2026</span>
+        </figcaption>
+        <div class="voucher-party caption-2">Party: <b>Bench Customer Alpha</b> <span class="voucher-co">Agnetify Test Co</span></div>
+        <table class="ledger-table">
+          <thead>
+            <tr><th class="caption-3" scope="col">Particulars</th><th class="caption-3 num" scope="col">Debit</th><th class="caption-3 num cr-col" scope="col">Credit</th></tr>
+          </thead>
+          <tbody>
+            <tr class="row-party"><td><b>Bench Customer Alpha</b><span class="sub caption-5">New Ref INV-1042 · 30 Days</span></td><td class="num">472.00 <span class="drcr">Dr</span></td><td class="num cr-col"></td></tr>
+            <tr class="row-item"><td><span class="indent">Agnetify Test Widget</span><span class="sub caption-5 indent">2 Nos × 200.00/Nos · HSN 8471 · GST 18%</span></td><td class="num"></td><td class="num cr-col">400.00</td></tr>
+            <tr class="row-item"><td><span class="indent">Bench CGST 9%</span></td><td class="num"></td><td class="num cr-col">36.00</td></tr>
+            <tr class="row-item"><td><span class="indent">Bench SGST 9%</span></td><td class="num"></td><td class="num cr-col">36.00</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th scope="row" class="caption-3">Total</th><td class="num">472.00</td><td class="num cr-col">472.00</td></tr>
+          </tfoot>
+        </table>
+        <div class="voucher-narr caption-5">Narration: [ref:INV-1042]</div>
+        <ol class="trace" aria-label="How the agent got here">
+          <li><span class="trace-k caption-4">Prompt</span><span class="trace-v">“Bill Bench Customer Alpha for 2 Widgets at ₹200 + 18% GST, 30 days credit.”</span></li>
+          <li><span class="trace-k caption-4">Tool call</span><span class="trace-v mono">tally_create_voucher { dry_run: true, idempotency_key: "INV-1042" }</span></li>
+          <li><span class="trace-k caption-4">Result</span><span class="trace-v"><span class="stamp">Dry run</span> Balanced 472 = 400 + 36 + 36. Stock would fall by 2 Nos. <b>Nothing was written.</b></span></li>
+        </ol>
+      </figure>
+    </div>
+    <div class="hero-foot caption-4">
+      <span>Captured from a live dry run against TallyPrime 7.2, company “Agnetify Test Co”.</span>
+      <a href="#playground" class="hero-foot-link">Try five real exchanges <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PROBLEM / SOLUTION ======================= -->
+<section class="section" id="why" aria-labelledby="why-title">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <p class="sec-no caption-3">02 · Why a bridge is not enough</p>
+      <h2 class="heading-3" id="why-title">Tally’s XML gateway is powerful.<br>It also fails quietly.</h2>
+      <p class="sec-lead body-3">Testing against a live TallyPrime 7.2 turned up quirks that trip up any agent writing raw XML. The server handles each one, so your agent does not have to.</p>
+    </div>
+    <div class="quirk-table" role="table" aria-label="Tally quirks and how tallyprime-mcp handles them">
+      <div class="quirk-row quirk-hdr caption-3" role="row"><span role="columnheader">Seen on a live TallyPrime 7.2</span><span role="columnheader">What tallyprime-mcp does</span></div>
+      <div class="quirk-row" role="row"><span role="cell">A rejected import still says <code>ERRORS: 0</code> and hides the failure in <code>LINEERROR</code> / <code>EXCEPTIONS: 1</code>.</span><span role="cell">Counts an import as successful only when errors, exceptions and line errors are all clean and something actually changed.</span></div>
+      <div class="quirk-row" role="row"><span role="cell">Sending the same voucher again silently creates a duplicate.</span><span role="cell"><code>idempotency_key</code> is stored as <code>[ref:KEY]</code> in the narration and checked before every import, so a retry posts nothing twice.</span></div>
+      <div class="quirk-row" role="row"><span role="cell">Importing a ledger that exists with <code>ACTION="Create"</code> silently alters it.</span><span role="cell">Checks for the ledger first, ignoring case, and refuses unless <code>allow_alter: true</code>.</span></div>
+      <div class="quirk-row" role="row"><span role="cell">Importing a ledger again with only some fields resets the rest, for example bill by bill turns off.</span><span role="cell"><code>allow_alter</code> reads the ledger first and keeps every field you did not pass.</span></div>
+      <div class="quirk-row" role="row"><span role="cell">Asking for a company that is not loaded returns empty data, not an error.</span><span role="cell">Checks every company against the open companies and lists the valid ones.</span></div>
+      <div class="quirk-row" role="row"><span role="cell">Names and narrations are pasted straight into XML.</span><span role="cell">Every dynamic value is XML escaped, which blocks XML and TDL injection.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PLAYGROUND ======================= -->
+<section class="section section-deep" id="playground" aria-labelledby="play-title">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <p class="sec-no caption-3">03 · The voucher entry screen, for agents</p>
+      <h2 class="heading-3" id="play-title">Press a key. Watch the entry post<br>from prompt to XML.</h2>
+      <p class="sec-lead body-3">Every exchange below was recorded from the real server talking to a live TallyPrime 7.2 over MCP. Pick one with the mouse, or press <kbd>F2</kbd> to <kbd>F6</kbd> like you would in Tally.</p>
+    </div>
+
+    <div class="play" id="play">
+      <div class="fkeybar" role="tablist" aria-label="Recorded exchanges">
+        <button class="fkey" role="tab" id="tab-f2" aria-controls="play-panel" aria-selected="true" data-key="F2"><kbd>F2</kbd><span>Discover setup</span></button>
+        <button class="fkey" role="tab" id="tab-f3" aria-controls="play-panel" aria-selected="false" tabindex="-1" data-key="F3"><kbd>F3</kbd><span>Trial balance</span></button>
+        <button class="fkey" role="tab" id="tab-f4" aria-controls="play-panel" aria-selected="false" tabindex="-1" data-key="F4"><kbd>F4</kbd><span>GST item invoice</span></button>
+        <button class="fkey" role="tab" id="tab-f5" aria-controls="play-panel" aria-selected="false" tabindex="-1" data-key="F5"><kbd>F5</kbd><span>Receivables</span></button>
+        <button class="fkey" role="tab" id="tab-f6" aria-controls="play-panel" aria-selected="false" tabindex="-1" data-key="F6"><kbd>F6</kbd><span>Skills list</span></button>
+      </div>
+      <div class="play-panel" id="play-panel" role="tabpanel" aria-labelledby="tab-f2" tabindex="0">
+        <div class="play-stage">
+          <div class="stage-label caption-3"><span class="stage-n">1</span> What the owner asks</div>
+          <p class="prompt-text" id="p-prompt"></p>
+        </div>
+        <div class="play-stage">
+          <div class="stage-label caption-3"><span class="stage-n">2</span> MCP request</div>
+          <pre class="code" id="p-call" tabindex="0"></pre>
+        </div>
+        <div class="play-stage play-stage-wide">
+          <div class="stage-label caption-3"><span class="stage-n">3</span> <span id="p-result-label">What comes back</span>
+            <span class="seg" role="group" aria-label="Result format">
+              <button type="button" class="seg-btn caption-3" data-view="ledger" aria-pressed="true">Ledger view</button>
+              <button type="button" class="seg-btn caption-3" data-view="raw" aria-pressed="false">Raw JSON</button>
+            </span>
+          </div>
+          <div id="p-ledger" class="ledger-view"></div>
+          <pre class="code" id="p-raw" tabindex="0" hidden></pre>
+          <p class="stage-note caption-2" id="p-note"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= TAGLINE REVEAL ======================= -->
+<section class="tagline" aria-label="Core idea">
+  <div class="wrap">
+    <p class="heading-2 tagline-text" id="tagline">Your books stay in Tally.<br> Your agent learns the way<br> you already keep them.</p>
+  </div>
+</section>
+
+<!-- ======================= ZERO CONFIG ======================= -->
+<section class="section" id="fits" aria-labelledby="fits-title">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <p class="sec-no caption-3">04 · Fits the books you already have</p>
+      <h2 class="heading-3" id="fits-title">No mapping file.<br>Nothing installed in Tally.</h2>
+    </div>
+    <div class="fits-grid">
+      <div class="fits-copy">
+        <ul class="ticks body-3">
+          <li><b>Defaults that match Tally.</b> <code>http://localhost:9000</code> and the single open company are assumed. With several companies open, the error lists them.</li>
+          <li><b>Learns your ledger names.</b> One call to <code>tally_discover_setup</code>, or a read of <code>tally://company/context</code>, returns the exact cash, bank, sales and tax ledgers you use.</li>
+          <li><b>Forgiving names, strict writes.</b> Names match ignoring case, with “did you mean” suggestions. Items, godowns, bill by bill flags and GSTIN format are checked before anything is written.</li>
+          <li><b>Nothing installed inside Tally.</b> It only uses Tally’s standard XML export and import.</li>
+        </ul>
+      </div>
+      <figure class="profile" aria-label="Setup profile returned by tally_discover_setup">
+        <figcaption class="profile-head caption-3"><span>tally://company/context</span><span>Agnetify Test Co</span></figcaption>
+        <dl class="profile-list">
+          <div><dt>Financial year</dt><dd>1-Apr-2026 to 31-Mar-2027</dd></div>
+          <div><dt>Cash ledger</dt><dd>Cash</dd></div>
+          <div><dt>Bank ledger</dt><dd>Bench HDFC Bank</dd></div>
+          <div><dt>Sales ledger</dt><dd>Agnetify Test Sales</dd></div>
+          <div><dt>Purchase ledger</dt><dd>Bench Purchase</dd></div>
+          <div><dt>CGST / SGST</dt><dd>Bench CGST 9% · Bench SGST 9%</dd></div>
+          <div><dt>Debtors</dt><dd>10 ledgers · 4 bill by bill · 1 with GSTIN</dd></div>
+          <div><dt>Creditors</dt><dd>7 ledgers · 1 bill by bill</dd></div>
+          <div><dt>Stock</dt><dd>1 item · unit Nos · godown Main Location</dd></div>
+          <div><dt>Masters</dt><dd>28 groups · 24 ledgers</dd></div>
+        </dl>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= SKILLS ======================= -->
+<section class="section section-deep" id="skills" aria-labelledby="skills-title">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <p class="sec-no caption-3">05 · Skills over MCP</p>
+      <h2 class="heading-3" id="skills-title">Six accounting workflows<br>your agent can find by itself.</h2>
+      <p class="sec-lead body-3">The server publishes its workflows through the <code>io.modelcontextprotocol/skills</code> extension (SEP-2640). An agent calls <code>skills/list</code>, picks a workflow, and reads <code>skill://&lt;name&gt;/SKILL.md</code>, checking the SHA-256 digest pinned in the listing.</p>
+    </div>
+    <div class="register" role="table" aria-label="Skills published by tallyprime-mcp">
+      <div class="reg-row reg-hdr caption-3" role="row"><span role="columnheader">Skill</span><span role="columnheader">Also a prompt</span><span role="columnheader" class="num">Bytes</span><span role="columnheader">sha256</span></div>
+      <div class="reg-row" role="row"><span role="cell"><b>Daily cash &amp; bank summary</b><code>skill://daily-cash-bank-summary/SKILL.md</code></span><span role="cell"><code>daily_cash_bank_summary</code></span><span role="cell" class="num">2,249</span><span role="cell" class="digest">66dc03f6…9a8c</span></div>
+      <div class="reg-row" role="row"><span role="cell"><b>Overdue receivables follow up</b><code>skill://overdue-receivables-followup/SKILL.md</code></span><span role="cell"><code>overdue_receivables_followup</code></span><span role="cell" class="num">2,191</span><span role="cell" class="digest">9c84f078…e52e</span></div>
+      <div class="reg-row" role="row"><span role="cell"><b>Create a GST sales invoice</b><code>skill://create-gst-sales-invoice/SKILL.md</code></span><span role="cell"><code>create_gst_sales_invoice</code></span><span role="cell" class="num">3,118</span><span role="cell" class="digest">5e0f217c…b6a4</span></div>
+      <div class="reg-row" role="row"><span role="cell"><b>Monthly financial review</b><code>skill://monthly-financial-review/SKILL.md</code></span><span role="cell"><code>monthly_financial_review</code></span><span role="cell" class="num">2,254</span><span role="cell" class="digest">5cac720d…3866</span></div>
+      <div class="reg-row" role="row"><span role="cell"><b>GST summary &amp; filing readiness</b><code>skill://gst-summary-check/SKILL.md</code></span><span role="cell"><code>gst_summary_check</code></span><span role="cell" class="num">2,216</span><span role="cell" class="digest">6ab4a460…4dc8</span></div>
+      <div class="reg-row" role="row"><span role="cell"><b>Reconcile a party ledger</b><code>skill://reconcile-party-ledger/SKILL.md</code></span><span role="cell"><code>reconcile_party_ledger</code></span><span role="cell" class="num">2,185</span><span role="cell" class="digest">8e2c7e59…4995</span></div>
+    </div>
+    <ul class="channels">
+      <li><span class="caption-3 ch-k">skills/list · skills/get</span><span class="body-6">SEP-2640 Skills over MCP, cacheable for 300000 ms, public scope.</span></li>
+      <li><span class="caption-3 ch-k">prompts/list · prompts/get</span><span class="body-6">The same six workflows as MCP prompts, for clients with slash commands.</span></li>
+      <li><span class="caption-3 ch-k">2 MCP resources</span><span class="body-6"><code>tally://company/context</code> and <code>tally://workflows/catalog</code>.</span></li>
+      <li><span class="caption-3 ch-k">skills/*/SKILL.md</span><span class="body-6">Portable Agent Skills files in the repo for Cursor, Claude Code and Codex.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= SETUP ======================= -->
+<section class="section" id="setup" aria-labelledby="setup-title">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <p class="sec-no caption-3">06 · Setup</p>
+      <h2 class="heading-3" id="setup-title">Two steps. Your existing<br>TallyPrime stays as it is.</h2>
+    </div>
+    <div class="setup-grid">
+      <div class="setup-step">
+        <p class="step-no caption-3">Step 1 · once</p>
+        <h3 class="heading-6">Turn on the XML gateway</h3>
+        <ol class="steps body-6">
+          <li>Open TallyPrime and load your company.</li>
+          <li>Press <kbd>F1</kbd> (Help) → Settings → Connectivity → Client/Server configuration.</li>
+          <li>Set <b>TallyPrime acts as</b> to Both or Server, and <b>Port</b> to 9000.</li>
+          <li>Restart TallyPrime and open your company again.</li>
+          <li>Open <code>http://localhost:9000</code>. You should see “TallyPrime Server is Running”.</li>
+        </ol>
+        <p class="caption-2 step-note">Needs Node.js 18 or newer on the same PC. Keep TallyPrime open with the company loaded.</p>
+      </div>
+      <div class="setup-step setup-clients">
+        <p class="step-no caption-3">Step 2 · pick your client</p>
+        <h3 class="heading-6">Connect your agent</h3>
+        <div class="client-tabs" role="tablist" aria-label="MCP client">
+          <button role="tab" class="client-tab title-4" id="ct-claude" aria-controls="client-panel" aria-selected="true">Claude Desktop</button>
+          <button role="tab" class="client-tab title-4" id="ct-cursor" aria-controls="client-panel" aria-selected="false" tabindex="-1">Cursor</button>
+          <button role="tab" class="client-tab title-4" id="ct-codex" aria-controls="client-panel" aria-selected="false" tabindex="-1">Codex CLI</button>
+          <button role="tab" class="client-tab title-4" id="ct-chatgpt" aria-controls="client-panel" aria-selected="false" tabindex="-1">ChatGPT web</button>
+        </div>
+        <div class="client-panel" id="client-panel" role="tabpanel" aria-labelledby="ct-claude">
+          <div class="client-file caption-3"><span id="client-file">claude_desktop_config.json</span><button class="copy copy-inline caption-3" type="button" id="client-copy">Copy</button></div>
+          <pre class="code code-light" id="client-code" tabindex="0"></pre>
+          <label class="switch body-6"><input type="checkbox" id="writes-toggle"> <span>Allow writes: let the agent create ledgers and vouchers (<code>--allow-writes</code>)</span></label>
+          <p class="caption-2 client-note" id="client-note"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= BENCHMARK & GUARDRAILS ======================= -->
+<section class="section section-deep" id="benchmark" aria-labelledby="bench-title">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <p class="sec-no caption-3">07 · Benchmark and guardrails</p>
+      <h2 class="heading-3" id="bench-title">18 real accounting prompts.<br>16 pass. 2 are partial, and here is why.</h2>
+      <p class="sec-lead body-3">We collected real TallyPrime and Indian SMB accounting questions, sorted them into easy, medium and hard, and ran each one through the MCP tools against a live TallyPrime 7.2.</p>
+    </div>
+    <div class="bench-grid">
+      <div class="score" aria-label="Benchmark scores by difficulty">
+        <div class="score-row"><span class="score-k title-4">Easy</span><span class="score-bar" aria-hidden="true"><i style="--p:100%"></i></span><span class="score-v">6 / 6 pass</span></div>
+        <div class="score-row"><span class="score-k title-4">Medium</span><span class="score-bar" aria-hidden="true"><i style="--p:100%"></i></span><span class="score-v">6 / 6 pass</span></div>
+        <div class="score-row"><span class="score-k title-4">Hard</span><span class="score-bar" aria-hidden="true"><i style="--p:66.67%"></i><b style="--q:33.33%"></b></span><span class="score-v">4 / 6 pass · 2 partial</span></div>
+        <p class="caption-2 score-note">v0.1 passed 12 of 18, with no hard prompt passing. v0.2 added financial statements, bill wise ageing, item invoices, notes and voucher alter or cancel.</p>
+      </div>
+      <div class="partials">
+        <h3 class="heading-6">Still partial</h3>
+        <div class="partial"><span class="pill pill-partial caption-3">Partial</span><p class="body-6"><b>GSTR-2B reconciliation.</b> <code>tally_get_gst_summary</code> builds a books based GSTR-1 / GSTR-3B readiness view, but matching input tax credit against the portal’s GSTR-2B is not built yet. It is on the roadmap.</p></div>
+        <div class="partial"><span class="pill pill-partial caption-3">Partial</span><p class="body-6"><b>Bank reconciliation by date.</b> Vouchers and ledgers can be listed and filtered, but there is no dedicated tool that matches a bank statement line by line.</p></div>
+      </div>
+    </div>
+
+    <div class="tests">
+      <div><span class="proof-num">73 / 73</span><span class="caption-2">unit tests on recorded Tally XML fixtures</span></div>
+      <div><span class="proof-num">24 / 24</span><span class="caption-2">live E2E tests over stdio and Streamable HTTP</span></div>
+      <div><span class="proof-num">15</span><span class="caption-2">tools exercised live on TallyPrime 7.2</span></div>
+    </div>
+
+    <h3 class="heading-6 guard-title">Guardrails on every write</h3>
+    <ul class="guards">
+      <li><b class="title-4">Read only by default</b><span class="body-6">Write tools return <code>WRITES_DISABLED</code> unless you start with <code>--allow-writes</code>. Dry run previews are always allowed.</span></li>
+      <li><b class="title-4">Dry run shows the XML</b><span class="body-6"><code>dry_run: true</code> validates the voucher and returns the exact XML that would be sent.</span></li>
+      <li><b class="title-4">Balanced to the paisa</b><span class="body-6">Debits and credits are checked in paise, amounts allow at most 2 decimals, and dates must be real calendar dates.</span></li>
+      <li><b class="title-4">Safe retries</b><span class="body-6"><code>idempotency_key</code> makes a repeated call return <code>duplicate: true</code> instead of posting again.</span></li>
+      <li><b class="title-4">Cancel, don’t delete</b><span class="body-6"><code>tally_cancel_voucher</code> keeps the voucher number and audit trail. Verified live: trial balance, stock and bills are identical after create plus cancel.</span></li>
+      <li><b class="title-4">Requests serialised</b><span class="body-6">Tally’s gateway is single threaded, so requests queue and check then write sequences run under a lock.</span></li>
+      <li><b class="title-4">Local by default</b><span class="body-6">The HTTP transport binds to <code>127.0.0.1</code>, supports an optional bearer token and an origin allow list.</span></li>
+      <li><b class="title-4">Clear error codes</b><span class="body-6"><code>TALLY_UNREACHABLE</code>, <code>COMPANY_NOT_LOADED</code>, <code>COMPANY_AMBIGUOUS</code>, <code>NOT_FOUND</code>, <code>CONFLICT</code>, <code>VALIDATION</code>, <code>IMPORT_FAILED</code>.</span></li>
+    </ul>
+    <p class="caption-2 edu-note"><b>Educational Mode:</b> TallyPrime Educational Mode only accepts voucher dates on the 1st, 2nd and 31st of a month. Licensed TallyPrime accepts any date.</p>
+  </div>
+</section>
+
+<!-- ======================= TOOLS INDEX ======================= -->
+<section class="section" id="tools" aria-labelledby="tools-title">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <p class="sec-no caption-3">08 · Index of tools</p>
+      <h2 class="heading-3" id="tools-title">Fifteen tools, eleven to read<br>and four to write.</h2>
+    </div>
+    <ol class="tools-index">
+      <li><code>tally_health</code><span>Gateway, open companies, latency, whether writes are on.</span></li>
+      <li><code>tally_discover_setup</code><span>Zero config profile of the open company: ledgers, tax accounts, units, godowns.</span></li>
+      <li><code>tally_list_companies</code><span>Companies open in TallyPrime, with FY start and books from date.</span></li>
+      <li><code>tally_list_ledgers</code><span>Ledgers with group and opening or closing balances, as Dr or Cr.</span></li>
+      <li><code>tally_get_ledger</code><span>One ledger’s details, GSTIN, bill wise flag and recent vouchers.</span></li>
+      <li><code>tally_list_vouchers</code><span>Vouchers with entries, item lines and bill references, filterable.</span></li>
+      <li><code>tally_list_stock_items</code><span>Stock items with unit, closing quantity, rate and value.</span></li>
+      <li><code>tally_get_outstanding</code><span>Receivables and payables with per party balances and totals.</span></li>
+      <li><code>tally_get_financial_report</code><span>Trial Balance, Profit &amp; Loss or Balance Sheet for a period.</span></li>
+      <li><code>tally_get_bill_ageing</code><span>Pending bills with due dates, overdue days and 30/60/90 buckets.</span></li>
+      <li><code>tally_get_gst_summary</code><span>GSTR-1 / GSTR-3B readiness from the books, with data issues.</span></li>
+      <li class="w"><code>tally_create_ledger</code><span class="wtag caption-3">Write</span><span>Create a ledger, or alter one while keeping fields you did not pass.</span></li>
+      <li class="w"><code>tally_create_voucher</code><span class="wtag caption-3">Write</span><span>Sales, Purchase, Receipt, Payment, Journal, Contra, Credit Note, Debit Note, with items and bill refs.</span></li>
+      <li class="w"><code>tally_alter_voucher</code><span class="wtag caption-3">Write</span><span>Change a voucher’s date, narration or entries by master id or GUID.</span></li>
+      <li class="w"><code>tally_cancel_voucher</code><span class="wtag caption-3">Write</span><span>Cancel a voucher, keeping its number and reversing every effect.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================= FAQ ======================= -->
+<section class="section section-deep" id="faq" aria-labelledby="faq-title">
+  <div class="wrap faq-wrap reveal">
+    <div class="sec-head">
+      <p class="sec-no caption-3">09 · Questions</p>
+      <h2 class="heading-3" id="faq-title">Before you connect<br>your books.</h2>
+    </div>
+    <div class="faq">
+      <details><summary class="title-2">Is it free?</summary><p class="body-3">Yes. tallyprime-mcp is free and open source under the MIT licence. It runs locally next to TallyPrime, with no cloud service in between.</p></details>
+      <details><summary class="title-2">Does it change anything in my Tally by default?</summary><p class="body-3">No. It starts read only. Write tools return <code>WRITES_DISABLED</code> until you start the server with <code>--allow-writes</code> or set <code>TALLY_ALLOW_WRITES=true</code>. Even then, every write accepts <code>dry_run</code> to preview first.</p></details>
+      <details><summary class="title-2">Do I need to install anything inside Tally?</summary><p class="body-3">Nothing is installed inside Tally. You only switch on TallyPrime’s built in XML gateway on port 9000. The server uses Tally’s standard XML export and import.</p></details>
+      <details><summary class="title-2">Will it work with my existing ledger names?</summary><p class="body-3">Yes. <code>tally_discover_setup</code> reads the open company and returns the cash, bank, sales, purchase and GST ledgers, units and voucher types you already use, so there is nothing to map by hand.</p></details>
+      <details><summary class="title-2">Can I use it with ChatGPT?</summary><p class="body-3">Yes, from ChatGPT on the web, using the Streamable HTTP transport behind a tunnel such as a Cloudflare quick tunnel or OpenAI’s Secure MCP Tunnel. The ChatGPT connector screen offers OAuth or no auth, not static bearer tokens, so protect the endpoint with the tunnel provider and keep the server read only. Custom connectors are web only and depend on your plan.</p></details>
+      <details><summary class="title-2">What happens if an agent retries a failed voucher?</summary><p class="body-3">If the call carries an <code>idempotency_key</code>, the server looks for <code>[ref:KEY]</code> in existing narrations before importing. A retry returns <code>duplicate: true</code> and nothing is posted twice.</p></details>
+      <details><summary class="title-2">Does it work with Tally.ERP 9 or Educational Mode?</summary><p class="body-3">Tally.ERP 9 uses the same XML gateway and should work, but it is not tested. Educational Mode works, with Tally’s own limit that voucher dates must fall on the 1st, 2nd or 31st of a month.</p></details>
+      <details><summary class="title-2">Can it file GST returns?</summary><p class="body-3">No. <code>tally_get_gst_summary</code> prepares a books based readiness summary for GSTR-1 and GSTR-3B and flags problems such as parties missing a GSTIN. Reconcile input tax credit with GSTR-2B and verify on the GST portal before filing.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= FINAL CTA ======================= -->
+<section class="final" aria-labelledby="final-title">
+  <div class="wrap reveal final-inner">
+    <p class="sec-no caption-3">10 · Close of day</p>
+    <h2 class="heading-2" id="final-title">Set up tallyprime-mcp<br>beside your TallyPrime.</h2>
+    <p class="body-3 final-sub">Free, MIT licensed, read only until you decide otherwise.</p>
+    <div class="hero-actions">
+      <a class="btn btn-md btn-primary" href="#setup">Set up tallyprime-mcp</a>
+      <div class="cmd"><code class="cmd-text"><span class="cmd-prompt" aria-hidden="true">C:\&gt;</span> npx -y tallyprime-mcp</code><button class="copy copy-inline caption-3" type="button" data-copy="npx -y tallyprime-mcp" aria-label="Copy install command">Copy</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="title-4">tallyprime-mcp v0.2.0</p>
+      <p class="caption-2">Source: <a href="https://github.com/AnkushT27/tallyprime-mcp">github.com/AnkushT27/tallyprime-mcp</a></p>
+    </div>
+    <ul class="footer-links caption-2">
+      <li><a href="https://github.com/AnkushT27/tallyprime-mcp/blob/main/LICENSE">MIT licence</a></li>
+      <li><a href="https://github.com/AnkushT27/tallyprime-mcp#readme">README</a></li>
+      <li><a href="https://modelcontextprotocol.io">Model Context Protocol</a></li>
+      <li><a href="#top">Back to top</a></li>
+    </ul>
+    <p class="caption-5 footer-note">Not affiliated with or endorsed by Tally Solutions Pvt. Ltd. TallyPrime is a trademark of Tally Solutions.</p>
+  </div>
+</footer>
+
+<div class="toast caption-3" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
