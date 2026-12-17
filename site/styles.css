@@ -464,3 +464,10 @@ p { margin: 0; }
 .star-link-final .star-ico { color: #E3C27A; }
 .star-link-final:hover { color: #fff; }
 @media (max-width: 900px) { .star-nav { display: none; } }
+/* longer GitHub install command: on phones the command scrolls sideways so the Copy button stays visible */
+.cmd { max-width: 100%; }
+@media (max-width: 640px) {
+  .cmd-text { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .cmd-text::-webkit-scrollbar { display: none; }
+  .copy-inline { flex: none; }
+}
