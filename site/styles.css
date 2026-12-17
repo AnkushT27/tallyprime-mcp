@@ -448,3 +448,19 @@ p { margin: 0; }
   .fkey { align-items: center; text-align: center; }
   .voucher-head .voucher-meta { white-space: nowrap; }
 }
+
+/* ---------- star on github ---------- */
+.install-note { margin-top: 10px; color: var(--ink-3); }
+.install-note a { color: var(--ink-2); text-underline-offset: 3px; }
+.star-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 0 0; padding-top: 12px; border-top: 1px dashed #C9BFA6; color: var(--ink-3); }
+.star-link { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; border-bottom: 1px solid #C9A24A; padding-bottom: 1px; font-weight: 600; transition: color 300ms var(--ease), border-color 300ms var(--ease); }
+.star-link .star-ico { color: #A8822F; transition: transform 300ms var(--ease); }
+.star-link:hover { color: #1F4A38; }
+.star-link:hover .star-ico { transform: rotate(-12deg) scale(1.08); }
+.star-link:hover .star-ico path { fill: #C9A24A; }
+.star-nav { margin-left: auto; margin-right: 12px; font-weight: 600; }
+.star-line-final { margin-top: 28px; border-top-color: rgba(239,233,216,0.28); color: #CFC9B6; max-width: 640px; }
+.star-link-final { color: #EFE9D8; border-bottom-color: #E3C27A; }
+.star-link-final .star-ico { color: #E3C27A; }
+.star-link-final:hover { color: #fff; }
+@media (max-width: 900px) { .star-nav { display: none; } }

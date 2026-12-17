@@ -18,6 +18,7 @@
     "node": ">=18.17"
   },
   "scripts": {
+    "prepare": "npm run build",
     "prebuild": "node scripts/sync-version.mjs",
     "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('lib/index.js',0o755)\"",
     "typecheck": "tsc -p tsconfig.test.json",

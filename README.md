@@ -11,6 +11,8 @@ Ask things like *"Who is overdue by more than 60 days?"*, *"Bill Sharma Traders 
 - 🧠 **Ships its own skills.** Six accounting workflows are published as MCP prompts and resources, as SEP-2640 *Skills over MCP*, and as portable `SKILL.md` files.
 - 🧪 **Tested against a real TallyPrime 7.2.** Unit tests use recorded Tally XML; the end-to-end suite drives a live instance over both stdio and HTTP.
 
+If `tallyprime-mcp` saves you time, please consider [starring the repo on GitHub](https://github.com/AnkushT27/tallyprime-mcp). It helps other TallyPrime users find it.
+
 > Works with TallyPrime (any edition, including the free Educational Mode). Tally.ERP 9 uses the same XML gateway and should also work, but it isn't tested.
 
 ---
@@ -27,6 +29,8 @@ TallyPrime must stay open with the company loaded while agents use it. If Tally 
 
 ## 2. Connect your AI client
 
+Until `tallyprime-mcp` is published on npm, the commands below install it straight from GitHub with `npx -y github:AnkushT27/tallyprime-mcp` (npm builds it on install). Once it is on npm, plain `npx -y tallyprime-mcp` will work too.
+
 You need [Node.js 18+](https://nodejs.org). Nothing else.
 
 ### Claude Desktop, Cursor, Windsurf, VS Code (local, stdio)
@@ -38,7 +42,7 @@ Add this to your MCP config: Claude Desktop's `claude_desktop_config.json`, Curs
   "mcpServers": {
     "tallyprime": {
       "command": "npx",
-      "args": ["-y", "tallyprime-mcp"],
+      "args": ["-y", "github:AnkushT27/tallyprime-mcp"],
       "env": {
         "TALLY_URL": "http://localhost:9000",
         "TALLY_COMPANY": "My Company Pvt Ltd"
@@ -55,7 +59,7 @@ To let the agent create ledgers and vouchers, add `"--allow-writes"` to `args` (
 ```toml
 [mcp_servers.tallyprime]
 command = "npx"
-args = ["-y", "tallyprime-mcp"]
+args = ["-y", "github:AnkushT27/tallyprime-mcp"]
 env = { TALLY_URL = "http://localhost:9000" }
 ```
 
@@ -65,7 +69,7 @@ ChatGPT talks to *remote* MCP servers over HTTPS. Run the HTTP transport next to
 
 ```bash
 # 1) Start the server (read-only), listening on 127.0.0.1:3000/mcp
-MCP_AUTH_TOKEN="$(openssl rand -hex 32)" npx -y tallyprime-mcp --http --port 3000
+MCP_AUTH_TOKEN="$(openssl rand -hex 32)" npx -y github:AnkushT27/tallyprime-mcp --http --port 3000
 
 # 2) Expose it over HTTPS with a free Cloudflare quick tunnel
 cloudflared tunnel --url http://localhost:3000
