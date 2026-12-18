@@ -243,7 +243,7 @@ No Windows PC? TallyPrime Educational Mode runs under Wine on Linux, which is ho
 
 ## Roadmap
 
-GSTR-2B reconciliation (compare a portal JSON with purchase vouchers), e-invoice/e-way bill fields, cost centres, Day Book, an OAuth front-end for ChatGPT web, and a companion server for Marg ERP. PRs welcome.
+GSTR-2B reconciliation (compare a portal JSON with purchase vouchers), e-invoice/e-way bill fields, cost centres, Day Book, and an OAuth front-end for ChatGPT web. PRs welcome.
 
 ## License
 
