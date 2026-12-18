@@ -1,0 +1,45 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AnkushT27/tallyprime-mcp",
+  "title": "TallyPrime MCP",
+  "description": "MCP server for TallyPrime XML gateway: ledgers, GST, reports, vouchers & SEP-2640 skills.",
+  "version": "0.3.0",
+  "websiteUrl": "https://tallyprime-mcp.pages.dev",
+  "repository": {
+    "url": "https://github.com/AnkushT27/tallyprime-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "tallyprime-mcp",
+      "version": "0.3.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "TALLY_URL",
+          "description": "TallyPrime XML gateway URL",
+          "default": "http://localhost:9000",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "TALLY_COMPANY",
+          "description": "Default TallyPrime company name (optional)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "TALLY_ALLOW_WRITES",
+          "description": "Set to true to enable write tools (default: false / read-only)",
+          "default": "false",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

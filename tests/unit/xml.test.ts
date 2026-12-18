@@ -75,3 +75,24 @@ test("date helpers validate real calendar dates", () => {
   assert.ok(!isValidIsoDate("01-12-2026"));
   assert.throws(() => isoToTallyDate("2026-12-1"));
 });
+
+test("decodeTallyBody handles UTF-16LE/BE without BOM, leading whitespace, and Indian regional scripts", () => {
+  const regional = "\r\n  <LEDGER NAME=\"श्री गणेश ट्रेडर्स\"><NARRATION>₹1,250 — શ્રી ગણેશ / ஸ்ரீ கணேஷ்</NARRATION></LEDGER>";
+  const le = new Uint8Array(regional.length * 2);
+  const be = new Uint8Array(regional.length * 2);
+  for (let i = 0; i < regional.length; i++) {
+    const code = regional.charCodeAt(i);
+    le[i * 2] = code & 0xff;
+    le[i * 2 + 1] = code >> 8;
+    be[i * 2] = code >> 8;
+    be[i * 2 + 1] = code & 0xff;
+  }
+  const beBom = new Uint8Array(be.length + 2);
+  beBom.set([0xfe, 0xff]);
+  beBom.set(be, 2);
+
+  assert.equal(decodeTallyBody(le, null), regional);
+  assert.equal(decodeTallyBody(be, null), regional);
+  assert.equal(decodeTallyBody(beBom, "text/xml"), regional);
+  assert.equal(decodeTallyBody(new TextEncoder().encode(regional), "text/xml; charset=utf-8"), regional);
+});

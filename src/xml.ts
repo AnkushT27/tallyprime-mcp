@@ -46,8 +46,8 @@ export function sanitizeTallyXml(xml: string): string {
 }
 
 /**
- * Decode a Tally HTTP response body. Tally can answer in UTF-8 or UTF-16LE
- * (Unicode mode) depending on configuration and request headers.
+ * Decode a Tally HTTP response body. Tally can answer in UTF-8, UTF-16LE, or
+ * UTF-16BE (Unicode mode) depending on configuration and request headers.
  */
 export function decodeTallyBody(buf: Uint8Array, contentType?: string | null): string {
   const ct = (contentType ?? "").toLowerCase();
@@ -63,9 +63,22 @@ export function decodeTallyBody(buf: Uint8Array, contentType?: string | null): s
   if (ct.includes("utf-16")) {
     return new TextDecoder(ct.includes("utf-16be") ? "utf-16be" : "utf-16le").decode(buf);
   }
-  // Heuristic: "<\0" pattern means UTF-16LE without BOM.
-  if (buf.length >= 4 && buf[0] === 0x3c && buf[1] === 0x00 && buf[3] === 0x00) {
-    return new TextDecoder("utf-16le").decode(buf);
+  // Heuristic for UTF-16LE / UTF-16BE without BOM (including leading whitespace).
+  if (buf.length >= 4 && buf.length % 2 === 0) {
+    const sampleLen = Math.min(buf.length, 64) & ~1;
+    let evenZeros = 0;
+    let oddZeros = 0;
+    for (let i = 0; i < sampleLen; i += 2) {
+      if (buf[i] === 0x00) evenZeros++;
+      if (buf[i + 1] === 0x00) oddZeros++;
+    }
+    const pairs = sampleLen / 2;
+    if (oddZeros >= 2 && (evenZeros === 0 || (oddZeros >= pairs * 0.25 && oddZeros > evenZeros * 3))) {
+      return new TextDecoder("utf-16le").decode(buf);
+    }
+    if (evenZeros >= 2 && (oddZeros === 0 || (evenZeros >= pairs * 0.25 && evenZeros > oddZeros * 3))) {
+      return new TextDecoder("utf-16be").decode(buf);
+    }
   }
   return new TextDecoder("utf-8").decode(buf);
 }

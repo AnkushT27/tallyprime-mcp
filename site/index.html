@@ -25,7 +25,7 @@
     <a class="brand" href="#top" aria-label="tallyprime-mcp, back to top">
       <span class="mark" aria-hidden="true">&gt;_</span>
       <span class="brand-name">tallyprime-mcp</span>
-      <span class="brand-ver mono">v0.2.0</span>
+      <span class="brand-ver mono">v0.3.0</span>
     </a>
     <ul class="nav-links">
       <li><a href="#playground" data-nav="playground">Playground</a></li>
@@ -67,8 +67,8 @@
       <div class="install">
         <div class="install-h mono"><span>install</span><span>stdio · default</span></div>
         <div class="install-b">
-          <code class="install-cmd mono"><span class="d">$</span>npx -y github:AnkushT27/tallyprime-mcp</code>
-          <button class="copy" type="button" data-copy="npx -y github:AnkushT27/tallyprime-mcp" aria-label="Copy install command"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
+          <code class="install-cmd mono"><span class="d">$</span>npx -y tallyprime-mcp</code>
+          <button class="copy" type="button" data-copy="npx -y tallyprime-mcp" aria-label="Copy install command"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
         </div>
       </div>
       <div class="pills mono"><span>stdio</span><span>Streamable HTTP</span><span class="dim">Tally <b>port 9000</b></span></div>
@@ -422,6 +422,10 @@
             <button class="client-tab" role="tab" id="ct-codex" aria-controls="client-panel" aria-selected="false" tabindex="-1">Codex CLI</button>
             <button class="client-tab" role="tab" id="ct-chatgpt" aria-controls="client-panel" aria-selected="false" tabindex="-1">ChatGPT web</button>
           </div>
+          <div id="mcpb-callout" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;margin:0 0 12px;border:1px solid var(--line-2, rgba(255,255,255,.14));border-radius:10px;background:rgba(16,185,129,.08)">
+            <span style="font-size:13px;line-height:1.4"><b>One-click install:</b> double-click the <code>.mcpb</code> extension in Claude Desktop — no JSON editing.</span>
+            <a class="copy mono" href="https://github.com/AnkushT27/tallyprime-mcp/releases/latest/download/tallyprime-mcp-0.3.0.mcpb" style="text-decoration:none;white-space:nowrap">Download .mcpb</a>
+          </div>
           <div class="codebox" id="client-panel" role="tabpanel" aria-labelledby="ct-claude">
             <div class="codebox-h mono"><span id="client-file">claude_desktop_config.json</span><button class="copy" id="client-copy" type="button" aria-label="Copy configuration"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
             <pre class="mono" id="client-code"></pre>
@@ -444,14 +448,14 @@
     </div>
     <div class="bench-grid">
       <div class="card">
-        <div class="card-h mono"><span>Scorecard · v0.2.0</span><span>16 / 18 pass</span></div>
+        <div class="card-h mono"><span>Scorecard · v0.3.0</span><span>16 / 18 pass</span></div>
         <div class="card-b">
           <div class="score"><span>Easy</span><span class="bar" aria-hidden="true"><i style="width:100%"></i></span><span class="mono">6 / 6 pass</span></div>
           <div class="score"><span>Medium</span><span class="bar" aria-hidden="true"><i style="width:100%"></i></span><span class="mono">6 / 6 pass</span></div>
           <div class="score"><span>Hard</span><span class="bar" aria-hidden="true"><i style="width:66.6%"></i><em style="width:33.4%"></em></span><span class="mono">4 / 6 pass · 2 partial</span></div>
-          <p class="fine">v0.1 passed 12 of 18, with no hard prompt passing. v0.2 added financial statements, bill wise ageing, item invoices, notes and voucher alter or cancel.</p>
+          <p class="fine">v0.1 passed 12 of 18, with no hard prompt passing. v0.2 added financial statements, bill wise ageing, item invoices, notes and voucher alter or cancel. v0.3 adds a FIFO serial request queue, UTF-16LE/BE regional script decoding, a one-click Claude Desktop .mcpb bundle, npm publishing and Official MCP Registry metadata.</p>
           <div class="tests mono">
-            <span><b>73 / 73</b> unit tests on recorded Tally XML fixtures</span>
+            <span><b>75 / 75</b> unit tests on recorded Tally XML fixtures</span>
             <span><b>24 / 24</b> live E2E tests over stdio and Streamable HTTP</span>
             <span><b>15</b> tools exercised live on TallyPrime 7.2</span>
           </div>
@@ -511,8 +515,8 @@
     <div class="final-row">
       <div class="install">
         <div class="install-b">
-          <code class="install-cmd mono"><span class="d">$</span>npx -y github:AnkushT27/tallyprime-mcp</code>
-          <button class="copy" type="button" data-copy="npx -y github:AnkushT27/tallyprime-mcp" aria-label="Copy install command"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
+          <code class="install-cmd mono"><span class="d">$</span>npx -y tallyprime-mcp</code>
+          <button class="copy" type="button" data-copy="npx -y tallyprime-mcp" aria-label="Copy install command"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
         </div>
       </div>
       <a class="btn btn-secondary" href="https://github.com/AnkushT27/tallyprime-mcp" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.83-.21-3.73-.91-3.73-4.02 0-.89.31-1.62.82-2.19-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.6 7.6 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.57.82 1.29.82 2.19 0 3.12-1.91 3.81-3.74 4.02.29.25.54.74.54 1.5 0 1.08-.01 1.95-.01 2.22 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Star on GitHub</a>
@@ -524,7 +528,7 @@
 
 <footer class="footer">
   <div class="wrap footer-grid">
-    <div class="brand"><span class="mark" aria-hidden="true">&gt;_</span><span class="brand-name">tallyprime-mcp</span><span class="brand-ver mono">v0.2.0</span></div>
+    <div class="brand"><span class="mark" aria-hidden="true">&gt;_</span><span class="brand-name">tallyprime-mcp</span><span class="brand-ver mono">v0.3.0</span></div>
     <ul class="footer-links">
       <li><a href="https://github.com/AnkushT27/tallyprime-mcp" target="_blank" rel="noopener">GitHub</a></li>
       <li><a href="https://github.com/AnkushT27/tallyprime-mcp/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></li>

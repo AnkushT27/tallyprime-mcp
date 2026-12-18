@@ -349,8 +349,9 @@ export class TallyClient {
   readonly timeoutMs: number;
   readonly defaultCompany?: string;
   private readonly fetchImpl: typeof fetch;
-  /** Tally's gateway is effectively single-threaded: serialize all requests. */
+  /** Tally's gateway is effectively single-threaded: serialize all requests FIFO. */
   private queue: Promise<unknown> = Promise.resolve();
+  private pendingCount = 0;
 
   constructor(opts: TallyClientOptions) {
     this.url = opts.url.replace(/\/+$/, "");
@@ -359,12 +360,29 @@ export class TallyClient {
     this.fetchImpl = opts.fetchImpl ?? fetch;
   }
 
-  /** POST raw XML to Tally and return the decoded, sanitized response text. */
-  post(xml: string): Promise<string> {
-    const run = () => this.send("POST", xml);
+  /** Number of requests currently in-flight or waiting in the serial queue. */
+  get pendingRequests(): number {
+    return this.pendingCount;
+  }
+
+  /** Run a Tally gateway call strictly one-at-a-time in FIFO order. */
+  private enqueue<T>(fn: () => Promise<T>): Promise<T> {
+    this.pendingCount++;
+    const run = async () => {
+      try {
+        return await fn();
+      } finally {
+        this.pendingCount--;
+      }
+    };
     const p = this.queue.then(run, run);
     this.queue = p.catch(() => undefined);
     return p;
+  }
+
+  /** POST raw XML to Tally and return the decoded, sanitized response text. */
+  post(xml: string): Promise<string> {
+    return this.enqueue(() => this.send("POST", xml));
   }
 
   private async send(method: "GET" | "POST", xml?: string): Promise<string> {
@@ -552,10 +570,7 @@ export class TallyClient {
   /** Lightweight connectivity check: GET / answers "TallyPrime Server is Running". */
   async ping(): Promise<{ reachable: true; latencyMs: number; status: string }> {
     const t0 = Date.now();
-    const run = () => this.send("GET");
-    const p = this.queue.then(run, run);
-    this.queue = p.catch(() => undefined);
-    const raw = await p;
+    const raw = await this.enqueue(() => this.send("GET"));
     let status = raw.trim();
     try {
       const doc = parseTallyXml(raw);

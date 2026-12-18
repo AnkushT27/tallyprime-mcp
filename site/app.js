@@ -1,5 +1,5 @@
 /* tallyprime-mcp landing page interactions. All data below was recorded from the real
-   tallyprime-mcp v0.2.0 server talking to a live TallyPrime 7.2 (company "Agnetify Test Co"). */
+   tallyprime-mcp v0.3.0 server talking to a live TallyPrime 7.2 (company "Agnetify Test Co"). */
 (function () {
   "use strict";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -252,17 +252,17 @@
   function snippetText(id, writes) {
     var s = snippets[id];
     if (s.json) {
-      var args = writes ? '["-y", "github:AnkushT27/tallyprime-mcp", "--allow-writes"]' : '["-y", "github:AnkushT27/tallyprime-mcp"]';
+      var args = writes ? '["-y", "tallyprime-mcp", "--allow-writes"]' : '["-y", "tallyprime-mcp"]';
       return '{\n  "mcpServers": {\n    "tallyprime": {\n      "command": "npx",\n      "args": ' + args + ',\n      "env": {\n        "TALLY_URL": "http://localhost:9000",\n        "TALLY_COMPANY": "My Company Pvt Ltd"\n      }\n    }\n  }\n}';
     }
     if (s.toml) {
-      var a = writes ? '["-y", "github:AnkushT27/tallyprime-mcp", "--allow-writes"]' : '["-y", "github:AnkushT27/tallyprime-mcp"]';
+      var a = writes ? '["-y", "tallyprime-mcp", "--allow-writes"]' : '["-y", "tallyprime-mcp"]';
       return '[mcp_servers.tallyprime]\ncommand = "npx"\nargs = ' + a + '\nenv = { TALLY_URL = "http://localhost:9000" }';
     }
-    return "# 1) Start the server (" + (writes ? "writes enabled" : "read only") + "), listening on 127.0.0.1:3000/mcp\nnpx -y github:AnkushT27/tallyprime-mcp --http --port 3000" + (writes ? " --allow-writes" : "") + "\n\n# 2) Expose it over HTTPS with a free Cloudflare quick tunnel\ncloudflared tunnel --url http://localhost:3000\n#    -> https://<random-name>.trycloudflare.com";
+    return "# 1) Start the server (" + (writes ? "writes enabled" : "read only") + "), listening on 127.0.0.1:3000/mcp\nnpx -y tallyprime-mcp --http --port 3000" + (writes ? " --allow-writes" : "") + "\n\n# 2) Expose it over HTTPS with a free Cloudflare quick tunnel\ncloudflared tunnel --url http://localhost:3000\n#    -> https://<random-name>.trycloudflare.com";
   }
   var ctabs = Array.prototype.slice.call(document.querySelectorAll(".client-tab"));
-  var cpanel = document.getElementById("client-panel"), cfile = document.getElementById("client-file"), ccode = document.getElementById("client-code"), cnote = document.getElementById("client-note"), writesToggle = document.getElementById("writes-toggle"), ccopy = document.getElementById("client-copy");
+  var cpanel = document.getElementById("client-panel"), cfile = document.getElementById("client-file"), ccode = document.getElementById("client-code"), cnote = document.getElementById("client-note"), writesToggle = document.getElementById("writes-toggle"), ccopy = document.getElementById("client-copy"), mcpbCallout = document.getElementById("mcpb-callout");
   var client = "claude";
   function renderClient() {
     var id = client, text = snippetText(id, writesToggle.checked);
@@ -270,6 +270,7 @@
     cnote.textContent = snippets[id].note;
     ccode.textContent = text;
     ccopy.setAttribute("data-text", text);
+    if (mcpbCallout) mcpbCallout.style.display = id === "claude" ? "flex" : "none";
   }
   function selectClient(id, focus) {
     client = id;

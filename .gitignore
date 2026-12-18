@@ -4,3 +4,4 @@ lib/
 .env
 site-preview/
 site-mockups/
+dist/

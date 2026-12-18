@@ -162,3 +162,54 @@ test("requests are serialized (Tally's gateway is single-threaded)", async () =>
   await Promise.all([c.listCompanies(), c.listLedgers(company), c.listStockItems(company)]);
   assert.equal(maxInFlight, 1);
 });
+
+test("serial request queue preserves strict FIFO order and recovers cleanly after errors", async () => {
+  const started: number[] = [];
+  const finished: number[] = [];
+  let inFlight = 0;
+  let maxInFlight = 0;
+  let callNum = 0;
+
+  const customFetch = (async (_u: any, init: any) => {
+    const id = ++callNum;
+    started.push(id);
+    inFlight++;
+    maxInFlight = Math.max(maxInFlight, inFlight);
+    await new Promise((r) => setTimeout(r, id === 1 ? 15 : 5));
+    inFlight--;
+    finished.push(id);
+    if (id === 2) {
+      throw Object.assign(new Error("ECONNRESET"), { code: "ECONNRESET" });
+    }
+    if (id === 4) {
+      return new Response("Internal Error", { status: 500 });
+    }
+    const body = init?.method === "GET" ? "<RESPONSE>TallyPrime Server is Running</RESPONSE>" : "<RESPONSE>OK-" + id + "</RESPONSE>";
+    return new Response(body, { status: 200, headers: { "content-type": "text/xml; charset=utf-8" } });
+  }) as typeof fetch;
+
+  const c = new TallyClient({ url: "http://tally.test", fetchImpl: customFetch });
+  const p1 = c.post("<A/>");
+  const p2 = c.post("<B/>");
+  const p3 = c.ping();
+  const p4 = c.post("<D/>");
+  const p5 = c.post("<E/>");
+  assert.equal(c.pendingRequests, 5);
+
+  const results = await Promise.allSettled([p1, p2, p3, p4, p5]);
+  assert.equal(c.pendingRequests, 0);
+  assert.equal(maxInFlight, 1);
+  assert.deepEqual(started, [1, 2, 3, 4, 5]);
+  assert.deepEqual(finished, [1, 2, 3, 4, 5]);
+
+  assert.equal(results[0].status, "fulfilled");
+  assert.equal((results[0] as PromiseFulfilledResult<string>).value, "<RESPONSE>OK-1</RESPONSE>");
+  assert.equal(results[1].status, "rejected");
+  assert.equal((results[1] as PromiseRejectedResult).reason.code, "TALLY_UNREACHABLE");
+  assert.equal(results[2].status, "fulfilled");
+  assert.equal((results[2] as PromiseFulfilledResult<any>).value.reachable, true);
+  assert.equal(results[3].status, "rejected");
+  assert.equal((results[3] as PromiseRejectedResult).reason.code, "TALLY_HTTP_ERROR");
+  assert.equal(results[4].status, "fulfilled");
+  assert.equal((results[4] as PromiseFulfilledResult<string>).value, "<RESPONSE>OK-5</RESPONSE>");
+});

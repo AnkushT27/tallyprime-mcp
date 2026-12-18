@@ -1,6 +1,7 @@
 {
   "name": "tallyprime-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
+  "mcpName": "io.github.AnkushT27/tallyprime-mcp",
   "description": "Open-source MCP server for TallyPrime: let ChatGPT, Claude, Cursor and other AI agents read ledgers, vouchers, stock, financial statements, bill-wise ageing and GST summaries - and safely post item invoices and vouchers - via Tally's XML gateway. Ships discoverable workflows as MCP prompts, resources and SEP-2640 skills.",
   "type": "module",
   "bin": {
@@ -29,7 +30,8 @@
     "record-fixtures": "node --import tsx scripts/record-fixtures.ts",
     "prepublishOnly": "npm run build && npm test",
     "gen-skills": "node --import tsx scripts/gen-skills.ts",
-    "record-fixtures:v2": "node --import tsx scripts/record-fixtures-v2.ts"
+    "record-fixtures:v2": "node --import tsx scripts/record-fixtures-v2.ts",
+    "build:mcpb": "node scripts/build-mcpb.mjs"
   },
   "keywords": [
     "mcp",
@@ -52,6 +54,7 @@
     "type": "git",
     "url": "git+https://github.com/AnkushT27/tallyprime-mcp.git"
   },
+  "homepage": "https://tallyprime-mcp.pages.dev",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "fast-xml-parser": "^5.12.1",
