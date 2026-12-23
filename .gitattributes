@@ -1,0 +1,4 @@
+# Keep LF everywhere. skills/*/SKILL.md is compared byte-for-byte with
+# renderSkillMd() in tests, so a CRLF checkout (core.autocrlf=true, the
+# Git for Windows default) makes the test suite fail on Windows.
+* text=auto eol=lf
