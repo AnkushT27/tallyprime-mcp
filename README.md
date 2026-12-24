@@ -4,6 +4,11 @@
 
 Ask things like *"Who is overdue by more than 60 days?"*, *"Bill Sharma Traders for 2 Widgets at ₹200 + 18% GST"*, *"Show last month's P&L and balance sheet"*, or *"Are we ready to file GSTR-3B?"*. The server reads and writes TallyPrime for you, with guardrails built for accounting data.
 
+[![Watch the tallyprime-mcp 30-second demo](https://tallyprime-mcp.pages.dev/demo-preview.png)](https://tallyprime-mcp.pages.dev/demo.html)
+
+[Watch the 30-second demo video with audio](https://tallyprime-mcp.pages.dev/demo.html)
+
+
 - 🆓 **Free and local.** Runs on the same PC (or LAN) as TallyPrime. No cloud service, no Tally add-on, no TDL install.
 - 🔒 **Read-only by default.** Writes must be switched on explicitly, and every write supports `dry_run`.
 - 🔁 **Safe retries.** `idempotency_key` means an agent that retries never posts the same voucher twice.

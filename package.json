@@ -1,6 +1,6 @@
 {
   "name": "tallyprime-mcp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "mcpName": "io.github.AnkushT27/tallyprime-mcp",
   "description": "Open-source MCP server for TallyPrime: let ChatGPT, Claude, Cursor and other AI agents read ledgers, vouchers, stock, financial statements, bill-wise ageing and GST summaries - and safely post item invoices and vouchers - via Tally's XML gateway. Ships discoverable workflows as MCP prompts, resources and SEP-2640 skills.",
   "type": "module",
